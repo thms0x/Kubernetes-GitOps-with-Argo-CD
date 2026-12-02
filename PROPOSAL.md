@@ -4,29 +4,42 @@
 
 ## Description
 
-We will build a GitOps workflow that deploys a versioned web service to Kubernetes and promotes releases from development to production through GitHub pull requests. The project will demonstrate how Argo CD keeps a running cluster in sync with Git, repairs configuration drift, and applies a rollback recorded in Git.
+We will build a GitOps workflow that deploys a versioned web service to Kubernetes and promotes releases from development to production through GitHub pull requests. Argo CD will keep the cluster configuration in sync with Git, while Argo Rollouts will gradually introduce new production versions using canary releases.
+
+Prometheus will collect per-version request metrics to determine whether a release should continue or abort. We will deliberately deploy a faulty version to demonstrate automatic detection and recovery to the stable version. 
+An aborted rollout will also trigger a Discord notification containing the affected application, attempted image, and abort status.
+
+We will compare two release validation policies under healthy, faulty, and low-traffic conditions. Using repeatable experiments, we will mea
+sure detection time and failed requests to evaluate how the policies affect release reliability. 
+The project will include reproducible setup instructions and a live demonstration of successful promotion, automatic abort, and a follow-up Git change that records the recovery.
 
 ## Motivation
 
-With GitOps, the desired state of the cluster is stored in Git, and Argo CD
-makes sure the cluster always matches it. Every change is reviewed and
-reversible.
+With GitOps, the desired state of the cluster is stored in Git. Argo CD continuously compares the running cluster with this configuration and,
+when automatic synchronization is enabled, applies the required changes.
+Pull requests provide a review process, and Git history makes configuration changes traceable and reversible.
 
-However, Argo CD only checks whether pods start correctly. A release that
-starts fine but returns errors or responds slowly still reaches all users at
-once, and someone has to notice the problem and roll back manually.
+A successful deployment, however, does not guarantee that an application behaves correctly.
+A release may pass its readiness checks while returning errors or responding slowly. 
+Without validation based on application metrics, these problems can affect users and require manual intervention.
 
-We address this with canary releases using Argo Rollouts. Traffic shifts
-gradually to the new version (5% → 25% → 50% → 100%) while Prometheus checks
-error rate and latency. If a threshold is exceeded, the rollout is aborted and
-rolled back automatically.
+We address this with canary releases using Argo Rollouts. The new version is introduced gradually while Prometheus collects error-rate and latency metrics. 
+Argo Rollouts evaluates these measurements against defined thresholds and automatically aborts a faulty release, 
+restoring service through the stable version.
 
 ## Scope
 
 - Run one local Kubernetes cluster using kind, with separate `dev` and `prod` namespaces.
-- Build and containerize a Java Spring Boot HTTP service with `/version` and `/health` endpoints. Version the source code in Git and host it on GitHub.
+- Build and containerize a Java Spring Boot HTTP service with `/version`, `/health`, and a request-processing endpoint. Store the source code on GitHub, publish images to GHCR, and reference them by digest.
+- Provide healthy releases and a deliberately faulty release that returns HTTP errors while continuing to pass its readiness check.
 - Keep a shared Kubernetes manifest base and two Kustomize overlays in the same GitHub repository.
 - Configure one Argo CD Application per environment, with automated sync and self-healing enabled. Review production configuration changes through pull requests.
+- Use Argo Rollouts for gradual production releases with target canary replica proportions of 20%, 60%, and 100%. Measure the observed traffic distribution.
+- Expose per-version request metrics through Spring Boot Actuator and Micrometer, and collect them with Prometheus.
+- Configure analysis rules that evaluate the canary error rate and automatically abort faulty releases, restoring the stable version. Prevent automatic approval when metrics are missing or request volume is insufficient.
+- Send a Discord notification through Argo Rollouts Notifications when a rollout aborts, including the application, environment, attempted image digest, and abort status.
+- Compare two validation policies with different observation windows using repeatable load tests. Measure detection time, failed requests, and rollout outcomes.
+- Document setup, deployment, promotion, automatic recovery, and the follow-up Git revert or fix in the README. Demonstrate the workflow live.
 
 ## Milestones
 
