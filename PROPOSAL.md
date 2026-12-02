@@ -6,6 +6,21 @@
 
 We will build a GitOps workflow that deploys a versioned web service to Kubernetes and promotes releases from development to production through GitHub pull requests. The project will demonstrate how Argo CD keeps a running cluster in sync with Git, repairs configuration drift, and applies a rollback recorded in Git.
 
+## Motivation
+
+With GitOps, the desired state of the cluster is stored in Git, and Argo CD
+makes sure the cluster always matches it. Every change is reviewed and
+reversible.
+
+However, Argo CD only checks whether pods start correctly. A release that
+starts fine but returns errors or responds slowly still reaches all users at
+once, and someone has to notice the problem and roll back manually.
+
+We address this with canary releases using Argo Rollouts. Traffic shifts
+gradually to the new version (5% → 25% → 50% → 100%) while Prometheus checks
+error rate and latency. If a threshold is exceeded, the rollout is aborted and
+rolled back automatically.
+
 ## Scope
 
 - Run one local Kubernetes cluster using kind, with separate `dev` and `prod` namespaces.
