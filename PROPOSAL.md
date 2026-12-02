@@ -43,21 +43,23 @@ restoring service through the stable version.
 
 ## Milestones
 
-| Milestone | Completion criteria |
-|---|---|
-| Demo app and release images | Two container images are published with distinct digests. Their `/version` endpoints report `v1` and `v2`, respectively. |
-| Cluster and GitOps integration | A fresh kind cluster runs both environments, and Argo CD reports both applications as Synced and Healthy. |
-| Promotion, drift repair, and rollback | All four demo scenarios pass. The team records the observed versions, sync statuses, and drift recovery time. |
-| Documentation and presentation | Whole team can reproduce the demo by following `README.md`. The presentation slides and speaking parts are ready. |
+| Milestone | Owner | Completion criteria |
+|---|---|---|
+| Demo app and release images | Jakub Wilk | Three container images (`v1`, `v2`, faulty `v3`) are published with distinct digests. The app exposes Prometheus metrics. A load generator produces traffic for the demo. |
+| Cluster, GitOps, and monitoring | Thomas Rafetseder | A fresh kind cluster runs both environments. Argo CD reports both applications as Synced and Healthy. NGINX Ingress, Argo Rollouts, and Prometheus are installed. |
+| Manifests and basic scenarios | Esmin Alekic | Kustomize base and overlays use a Rollout. Promotion, drift repair, and rollback scenarios pass, and results are recorded. |
+| Canary release and automatic rollback | Esmin Alekic (analysis), Thomas Rafetseder (traffic routing) | The faulty release is detected and rolled back automatically. Time until abort and failed requests are recorded. |
+| Documentation and presentation | All team members | The team can reproduce the demo by following `README.md`. The presentation slides and speaking parts are ready. |
 
 ## Demo Scenarios
 
 | Scenario | Action | Expected result |
 |---|---|---|
 | Deploy to development | Merge a change to the image digest in the `dev` overlay. | Argo CD applies the change. `/version` reports `v2` in `dev` and `v1` in `prod`. |
-| Promote to production | Review and merge a pull request that sets the `prod` image digest to the one running in `dev`. | The `prod` application becomes healthy, and `/version` reports `v2`. The pull request records the promoted image digest. |
-| Repair drift | Manually scale the `prod` Deployment from two replicas to one. | Argo CD restores the declared count of two replicas. Record how long it takes from the manual change until both replicas are ready. |
+| Promote to production | Review and merge a pull request that sets the `prod` image digest to the one running in `dev`. | Traffic shifts gradually to `v2`. The `prod` application becomes healthy, and `/version` reports `v2`. The pull request records the promoted image digest. |
+| Repair drift | Manually scale the `prod` Rollout from two replicas to one. | Argo CD restores the declared count of two replicas. Record how long it takes from the manual change until both replicas are ready. |
 | Roll back | Revert the production promotion commit in Git. | `/version` reports `v1` in `prod` and `v2` in `dev`. Git history records both the promotion and the rollback. |
+| Faulty release | Merge a pull request that sets the `prod` image to `v3`. | The canary receives a small share of traffic, the analysis fails, and the rollout is aborted. All traffic returns to the stable version without manual action. Record the time until the abort and the number of failed requests. |
 
 ## Responsibilities
 
