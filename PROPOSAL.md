@@ -65,36 +65,36 @@ restoring service through the stable version.
 
 | Task | Estimated hours |
 |---|---:|
-| Build a Spring Boot service with `/version`, `/health`, and a request-processing endpoint, and add tests. | 4 |
-| Implement healthy releases and a faulty release with a configurable HTTP error rate that continues to pass readiness checks. | 2 |
-| Expose per-version request metrics through Spring Boot Actuator and Micrometer. | 3 |
-| Create a multi-stage Dockerfile and test the image locally. | 2 |
-| Set up GitHub Actions to build and push release images to GHCR, recording their digests. | 4 |
-| Deploy a release to `dev` by changing its image digest and verify the result. | 1 |
-| Document the application, failure injection, metrics, and build pipeline in `README.md`. | 2 |
-| Support integration testing and prepare his presentation section. | 3 |
+| Build a Spring Boot service with `/version`, `/health`, and a request-processing endpoint, and add tests. 
+| Implement healthy releases and a faulty release with a configurable HTTP error rate that continues to pass readiness checks. 
+| Expose per-version request metrics through Spring Boot Actuator and Micrometer. 
+| Create a multi-stage Dockerfile and test the image locally. 
+| Set up GitHub Actions to build and push release images to GHCR, recording their digests. 
+| Deploy a release to `dev` by changing its image digest and verify the result. 
+| Document the application, failure injection, metrics, and build pipeline in `README.md`. 
+| Support integration testing and prepare his presentation section. 
 
 ### Thomas — Cluster, Argo CD, and Observability 
 
 | Task | Estimated hours |
 |---|---:|
-| Create the kind configuration, namespaces, and a bootstrap script for a fresh cluster. | 3 |
-| Install Argo CD and Argo Rollouts, and configure UI and CLI access. | 3 |
-| Create two Argo CD Applications with automated sync, self-healing, and pruning, and verify synchronization. | 3 |
-| Install Prometheus and configure collection of the application's per-version metrics. | 3 |
-| Implement a repeatable load generator and export request outcomes and timestamps. | 3 |
-| Verify the setup on a fresh cluster and document infrastructure and observability in `README.md`. | 3 |
-| Support integration testing and prepare his presentation section. | 3 |
+| Create the kind configuration, namespaces, and a bootstrap script for a fresh cluster. 
+| Install Argo CD and Argo Rollouts, and configure UI and CLI access. 
+| Create two Argo CD Applications with automated sync, self-healing, and pruning, and verify synchronization.
+| Install Prometheus and configure collection of the application's per-version metrics. 
+| Implement a repeatable load generator and export request outcomes and timestamps. 
+| Verify the setup on a fresh cluster and document infrastructure and observability in `README.md`.
+| Support integration testing and prepare his presentation section. 
 
 ### Esmin — Canary Releases and Evaluation 
 
 | Task | Estimated hours |
 |---|---:|
-| Create a shared Kustomize base with a Service, probes, resource settings, and environment overlays using image digests. | 3 |
-| Configure the production Argo Rollouts resource with five desired replicas and canary stages of 20%, 60%, and 100%. | 3 |
-| Implement two Prometheus-based analysis policies with different observation windows, including handling of insufficient traffic and missing metrics. | 4 |
-| Configure Discord notifications for aborted rollouts, with the webhook URL supplied through a Kubernetes Secret. | 2 |
-| Implement and verify production promotion through a pull request and recovery through a follow-up Git revert or fix. | 2 |
-| Run both policies against healthy, faulty, and low-traffic scenarios three times each, and summarize the results with Thomas. | 3 |
-| Document the release rules, demo scenarios, results, and limitations in `README.md`. | 2 |
-| Support integration testing and prepare her presentation section. | 3 |
+| Create a shared Kustomize base with a Service, probes, resource settings, and environment overlays using image digests.
+| Configure the production Argo Rollouts resource with five desired replicas and canary stages of 20%, 60%, and 100%.
+| Implement two Prometheus-based analysis policies with different observation windows, including handling of insufficient traffic and missing metrics. 
+| Configure Discord notifications for aborted rollouts, with the webhook URL supplied through a Kubernetes Secret. 
+| Implement and verify production promotion through a pull request and recovery through a follow-up Git revert or fix. 
+| Run both policies against healthy, faulty, and low-traffic scenarios three times each, and summarize the results with Thomas.
+| Document the release rules, demo scenarios, results, and limitations in `README.md`. 
+| Support integration testing and prepare her presentation section. 
