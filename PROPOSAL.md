@@ -9,8 +9,8 @@ We will build a GitOps workflow that deploys a versioned web service to Kubernet
 Prometheus will collect per-version request metrics to determine whether a release should continue or abort. We will deliberately deploy a faulty version to demonstrate automatic detection and recovery to the stable version. 
 An aborted rollout will also trigger a Discord notification containing the affected application, attempted image, and abort status.
 
-We will compare two release validation policies under healthy, faulty, and low-traffic conditions. Using repeatable experiments, we will mea
-sure detection time and failed requests to evaluate how the policies affect release reliability. 
+We will compare two release validation policies under healthy, faulty, and low-traffic conditions. Using repeatable experiments, 
+we will measure detection time and failed requests to evaluate how the policies affect release reliability. 
 The project will include reproducible setup instructions and a live demonstration of successful promotion, automatic abort, and a follow-up Git change that records the recovery.
 
 ## Motivation
@@ -39,7 +39,7 @@ restoring service through the stable version.
 - Configure analysis rules that evaluate the canary error rate and automatically abort faulty releases, restoring the stable version. Prevent automatic approval when metrics are missing or request volume is insufficient.
 - Send a Discord notification through Argo Rollouts Notifications when a rollout aborts, including the application, environment, attempted image digest, and abort status.
 - Compare two validation policies with different observation windows using repeatable load tests. Measure detection time, failed requests, and rollout outcomes.
-- Document setup, deployment, promotion, automatic recovery, and the follow-up Git revert or fix in the README. Demonstrate the workflow live.
+- Document setup, deployment, promotion, automatic recovery, and the follow-up Git revert or fix in the README. 
 
 ## Milestones
 
@@ -61,40 +61,40 @@ restoring service through the stable version.
 | Roll back | Revert the production promotion commit in Git. | `/version` reports `v1` in `prod` and `v2` in `dev`. Git history records both the promotion and the rollback. |
 | Faulty release | Merge a pull request that sets the `prod` image to `v3`. | The canary receives a small share of traffic, the analysis fails, and the rollout is aborted. All traffic returns to the stable version without manual action. Record the time until the abort and the number of failed requests. |
 
-## Responsibilities
-
-### Jakub — Application and Build Pipeline (approx. 15 h)
+### Jakub — Application and Build Pipeline 
 
 | Task | Estimated hours |
 |---|---:|
-| Build a Spring Boot service with `/version` and `/health` endpoints and add tests. | 4 |
+| Build a Spring Boot service with `/version`, `/health`, and a request-processing endpoint, and add tests. | 4 |
+| Implement healthy releases and a faulty release with a configurable HTTP error rate that continues to pass readiness checks. | 2 |
+| Expose per-version request metrics through Spring Boot Actuator and Micrometer. | 3 |
 | Create a multi-stage Dockerfile and test the image locally. | 2 |
-| Set up GitHub Actions to build and push `v1` and `v2` images to GHCR, recording their digests. | 4 |
-| **Scenario 1:** Deploy to development by changing the image digest in the `dev` overlay and verify the result. | 1.5 |
-| Document how to build the app and publish images in `README.md`. | 1.5 |
-| Prepare slides for his part of the presentation. | 2 |
+| Set up GitHub Actions to build and push release images to GHCR, recording their digests. | 4 |
+| Deploy a release to `dev` by changing its image digest and verify the result. | 1 |
+| Document the application, failure injection, metrics, and build pipeline in `README.md`. | 2 |
+| Support integration testing and prepare his presentation section. | 3 |
 
-### Thomas — Cluster and Argo CD (approx. 15.5 h)
+### Thomas — Cluster, Argo CD, and Observability 
 
 | Task | Estimated hours |
 |---|---:|
 | Create the kind configuration, namespaces, and a bootstrap script for a fresh cluster. | 3 |
-| Install Argo CD and set up UI and CLI access. | 2 |
-| Create two Argo CD Application manifests with automated sync, self-healing, and pruning. | 2 |
-| Debug sync and health issues until both applications are Synced and Healthy. | 2 |
-| **Scenario 3:** Repair drift and write a script to measure the time from scaling until both replicas are Ready. | 3 |
-| Document cluster and Argo CD setup in `README.md`. | 1.5 |
-| Prepare slides for his part of the presentation. | 2 |
+| Install Argo CD and Argo Rollouts, and configure UI and CLI access. | 3 |
+| Create two Argo CD Applications with automated sync, self-healing, and pruning, and verify synchronization. | 3 |
+| Install Prometheus and configure collection of the application's per-version metrics. | 3 |
+| Implement a repeatable load generator and export request outcomes and timestamps. | 3 |
+| Verify the setup on a fresh cluster and document infrastructure and observability in `README.md`. | 3 |
+| Support integration testing and prepare his presentation section. | 3 |
 
-### Esmin — Kustomize and Promotion Workflow (approx. 16 h)
+### Esmin — Canary Releases and Evaluation 
 
 | Task | Estimated hours |
 |---|---:|
-| Create a Kustomize base with a Deployment using two replicas, a Service, probes, and resource settings. | 3 |
-| Create `dev` and `prod` overlays with image digests. | 2 |
-| Set up branch protection, CODEOWNERS, and a pull request template for production changes. | 1 |
-| **Scenario 2:** Promote a release through a pull request. | 2 |
-| **Scenario 4:** Roll back by reverting the promotion commit. | 1.5 |
-| Collect results, including versions, sync statuses, and timings. | 1 |
-| Document the demo scenarios step by step in `README.md`. | 1.5 |
-| Prepare slides for her part of the presentation. | 2 |
+| Create a shared Kustomize base with a Service, probes, resource settings, and environment overlays using image digests. | 3 |
+| Configure the production Argo Rollouts resource with five desired replicas and canary stages of 20%, 60%, and 100%. | 3 |
+| Implement two Prometheus-based analysis policies with different observation windows, including handling of insufficient traffic and missing metrics. | 4 |
+| Configure Discord notifications for aborted rollouts, with the webhook URL supplied through a Kubernetes Secret. | 2 |
+| Implement and verify production promotion through a pull request and recovery through a follow-up Git revert or fix. | 2 |
+| Run both policies against healthy, faulty, and low-traffic scenarios three times each, and summarize the results with Thomas. | 3 |
+| Document the release rules, demo scenarios, results, and limitations in `README.md`. | 2 |
+| Support integration testing and prepare her presentation section. | 3 |
