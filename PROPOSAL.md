@@ -63,7 +63,7 @@ restoring service through the stable version.
 
 ### Jakub — Application and Build Pipeline 
 
-| Task | Estimated hours |
+| Task |
 |---|---:|
 | Build a Spring Boot service with `/version`, `/health`, and a request-processing endpoint, and add tests. 
 | Implement healthy releases and a faulty release with a configurable HTTP error rate that continues to pass readiness checks. 
@@ -76,7 +76,7 @@ restoring service through the stable version.
 
 ### Thomas — Cluster, Argo CD, and Observability 
 
-| Task | Estimated hours |
+| Task |
 |---|---:|
 | Create the kind configuration, namespaces, and a bootstrap script for a fresh cluster. 
 | Install Argo CD and Argo Rollouts, and configure UI and CLI access. 
@@ -88,7 +88,7 @@ restoring service through the stable version.
 
 ### Esmin — Canary Releases and Evaluation 
 
-| Task | Estimated hours |
+| Task |
 |---|---:|
 | Create a shared Kustomize base with a Service, probes, resource settings, and environment overlays using image digests.
 | Configure the production Argo Rollouts resource with five desired replicas and canary stages of 20%, 60%, and 100%.
